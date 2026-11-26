@@ -12,13 +12,25 @@ public class CatalogoTest {
 	//eseguito prima di ogni test e per creare un catalogo con 2 libri
 	@BeforeEach
 	void preparaCatalogo() {
+		// Lista degli autori del primo libro
+		List<String> autoriHarryPotter = new ArrayList<>();
+		autoriHarryPotter.add("J.K. Rowling");
+		// Lista degli autori del secondo libro
+		List<String> autoriPromessiSposi = new ArrayList<>();
+		autoriPromessiSposi.add("Alessandro Manzoni");
+
 		//Primo libro: è una novità ed è disponibile
-		Libro harryPotter = new Libro("Harry Potter", List.of("J.K. Rowling"), "Salani", 2000,
+		Libro harryPotter = new Libro("Harry Potter", autoriHarryPotter, "Salani", 2000,
 				"978-88-04-6", "Fantasy", "Italiano", "10-12", true, true);
 		// Secondo libro: non è una novità e non è disponibile
-		Libro promessiSposi = new Libro("I promessi sposi", List.of("Alessandro Manzoni"), "Mondadori", 1827,
+		Libro promessiSposi = new Libro("I promessi sposi", autoriPromessiSposi, "Mondadori", 1827,
 				"978-88-04-7", "Romanzo", "Italiano", "14+", false, false);
-		catalogo = new Catalogo(List.of(harryPotter, promessiSposi));
+
+		// Lista dei libri con cui creiamo il catalogo
+		List<Libro> libri = new ArrayList<>();
+		libri.add(harryPotter);
+		libri.add(promessiSposi);
+		catalogo = new Catalogo(libri);
 	}
 
 	@Test
@@ -40,9 +52,13 @@ public class CatalogoTest {
 		// Prendiamo il primo libro dell'elenco
 		Libro libro = catalogo.getElencoLibri().get(0);
 		
+		// Lista degli autori che ci aspettiamo
+		List<String> autoriAttesi = new ArrayList<>();
+		autoriAttesi.add("J.K. Rowling");
+		
 		// Controlliamo che ogni dettaglio sia quello che abbiamo inserito
 		assertEquals("Harry Potter", libro.getTitolo());
-		assertEquals(List.of("J.K. Rowling"), libro.getAutori());
+		assertEquals(autoriAttesi, libro.getAutori());
 		assertEquals("Salani", libro.getEditore());
 		assertEquals(2000, libro.getAnno());
 		assertEquals("978-88-04-6", libro.getIsbn());

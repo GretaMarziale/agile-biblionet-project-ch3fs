@@ -15,13 +15,25 @@ public class PrestitoTest {
 
 	@BeforeEach
 	void preparaBiblioteca() {
+		// Lista degli autori di Harry Potter
+		List<String> autoriHarryPotter = new ArrayList<>();
+		autoriHarryPotter.add("J.K. Rowling");
+		// Lista degli autori de I promessi sposi
+		List<String> autoriPromessiSposi = new ArrayList<>();
+		autoriPromessiSposi.add("Alessandro Manzoni");
+
 		// Harry Potter è disponibile
-		harryPotter = new Libro("Harry Potter", List.of("J.K. Rowling"), "Salani", 2000,
+		harryPotter = new Libro("Harry Potter", autoriHarryPotter, "Salani", 2000,
 				"978-88-04-6", "Fantasy", "Italiano", "10-12", true, true);
 		// I promessi sposi non è disponibile
-		promessiSposi = new Libro("I promessi sposi", List.of("Alessandro Manzoni"), "Mondadori", 1827,
+		promessiSposi = new Libro("I promessi sposi", autoriPromessiSposi, "Mondadori", 1827,
 				"978-88-04-7", "Romanzo", "Italiano", "14+", false, false);
-		Catalogo catalogo = new Catalogo(List.of(harryPotter, promessiSposi));
+
+		// Lista dei libri con cui creiamo il catalogo
+		List<Libro> libri = new ArrayList<>();
+		libri.add(harryPotter);
+		libri.add(promessiSposi);
+		Catalogo catalogo = new Catalogo(libri);
 
 		biblioteca = new SistemaBiblioteca(catalogo);
 		utente = biblioteca.registra("Aurora", "Braconi", Ruolo.UTENTE);
@@ -52,10 +64,15 @@ public class PrestitoTest {
 	@Test
 	@DisplayName("Il catalogo ritrova un libro dal suo ISBN")
 	void testLibroRitrovatoDalIsbn() {
+		// Lista degli autori del libro
+		List<String> autori = new ArrayList<>();
+		autori.add("J.K. Rowling");
 		// Creiamo un catalogo con un solo libro
-		Libro libro = new Libro("Harry Potter", List.of("J.K. Rowling"), "Salani", 2000,
+		Libro libro = new Libro("Harry Potter", autori, "Salani", 2000,
 				"978-88-04-6", "Fantasy", "Italiano", "10-12", true, true);
-		Catalogo catalogo = new Catalogo(List.of(libro));
+		List<Libro> libri = new ArrayList<>();
+		libri.add(libro);
+		Catalogo catalogo = new Catalogo(libri);
 		// Cerchiamo il libro con il suo ISBN
 		Libro trovato = catalogo.trovaLibro("978-88-04-6");
 		// Deve essere proprio quel libro
