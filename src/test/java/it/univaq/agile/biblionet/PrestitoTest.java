@@ -41,8 +41,7 @@ public class PrestitoTest {
 	}
 		
 	@Test
-	@DisplayName("UE-07: Dato che un utente idoneo è al banco, quando il bibliotecario scansiona tessera e libro, allora"
-			+ "il sistema associa l'utente alla copia")
+	@DisplayName("UE-07: Dato che un utente idoneo è al banco, ...")
 	void testPersonaRitrovataDallaTessera() {
 		// Registriamo un utente
 		SistemaBiblioteca sistema = new SistemaBiblioteca();
@@ -53,6 +52,17 @@ public class PrestitoTest {
 		assertSame(persona, trovata);
 	}
 
+	@Test
+	@DisplayName("... quando il bibliotecario scansiona tessera e libro, allora il sistema associa l'utente alla copia")
+	void testPrestitoAssociaUtenteELibro() {
+		// Il bibliotecario inserisce la tessera dell'utente e l'ISBN di Harry Potter
+		Prestito prestito = biblioteca.registraPrestito(utente.getCodiceTessera(), "978-88-04-6");
+		// Il prestito esiste e collega quell'utente a quel libro
+		assertNotNull(prestito);
+		assertSame(utente, prestito.getPersona());
+		assertSame(harryPotter, prestito.getLibro());
+	}
+	
 	@Test
 	@DisplayName("Una tessera inesistente non corrisponde a nessuna persona")
 	void testTesseraInesistente() {
@@ -109,17 +119,6 @@ public class PrestitoTest {
 	}
 	
 	@Test
-	@DisplayName("Il bibliotecario registra il prestito e il sistema associa l'utente al libro")
-	void testPrestitoAssociaUtenteELibro() {
-		// Il bibliotecario inserisce la tessera dell'utente e l'ISBN di Harry Potter
-		Prestito prestito = biblioteca.registraPrestito(utente.getCodiceTessera(), "978-88-04-6");
-		// Il prestito esiste e collega quell'utente a quel libro
-		assertNotNull(prestito);
-		assertSame(utente, prestito.getPersona());
-		assertSame(harryPotter, prestito.getLibro());
-	}
-
-	@Test
 	@DisplayName("Dopo il prestito il libro risulta non disponibile")
 	void testLibroNonDisponibileDopoIlPrestito() {
 		biblioteca.registraPrestito(utente.getCodiceTessera(), "978-88-04-6");
@@ -175,7 +174,7 @@ public class PrestitoTest {
 	}
 	
 	 @Test
-	 @DisplayName("UE-10: Dato che un utente restituisce un libro al banco, quando il"
+	 @DisplayName("UE-10: Dato che un utente restituisce un libro al banco, quando il "
 	 		+ "bibliotecario ne registra il rientro, allora il sistema rende la copia "
 	 		+ "di nuovo disponibile")
 	 void testRestituzioneRendeLibroDisponibile() {
