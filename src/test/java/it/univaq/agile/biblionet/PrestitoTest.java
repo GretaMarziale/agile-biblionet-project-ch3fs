@@ -152,7 +152,7 @@ public class PrestitoTest {
 	}
 
 	@Test
-	@DisplayName("UE-07: lo stesso libro non si può prestare due volte")
+	@DisplayName("Lo stesso libro non si può prestare due volte")
 	void testPrestitoNegatoSeLibroGiaInPrestito() {
 		// Il primo prestito riesce
 		biblioteca.registraPrestito(utente.getCodiceTessera(), "978-88-04-6");
