@@ -1,4 +1,5 @@
 package it.univaq.agile.biblionet;
+import java.util.*;
 
 public class Persona {
 	
@@ -34,4 +35,9 @@ public class Persona {
  	public boolean isIdoneaAlPrestito() {
  		return ruolo == Ruolo.UTENTE;
  	}
+ 	
+	// Le funzioni che il sistema mostra a questa persona, in base al suo ruolo (UE-16)
+	public List<String> getFunzioni() {
+		return ruolo.getFunzioni();
+	}
 }

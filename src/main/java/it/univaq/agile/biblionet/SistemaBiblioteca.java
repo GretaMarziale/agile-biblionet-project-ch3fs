@@ -40,6 +40,11 @@ public class SistemaBiblioteca {
 		return persone.get(codiceTessera);
 	}
 
+	// Accesso al servizio: la persona inserisce la tessera. Se non esiste restituisce null
+	public Persona accedi(String codiceTessera) {
+		return trovaPersona(codiceTessera);
+	}
+	
 	// Registra il prestito: associa la persona al libro, se è possibile
 	public Prestito registraPrestito(String codiceTessera, String isbn) {
 		Persona persona = trovaPersona(codiceTessera);
