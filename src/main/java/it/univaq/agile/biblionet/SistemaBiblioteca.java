@@ -1,6 +1,7 @@
 package it.univaq.agile.biblionet;
 
 import java.util.*;
+import java.time.LocalDate;
 
 public class SistemaBiblioteca {
 	// Contatore progressivo per le tessere. Parte da 1 e aumenta di 1 ogni volta che qualcuno si registra.
@@ -11,6 +12,8 @@ public class SistemaBiblioteca {
 	private Catalogo catalogo;
 	// Prestiti in corso: si cerca con l'ISBN del libro prestato
 	private Map<String, Prestito> prestitiAttivi = new HashMap<>();
+	private Politiche politiche = new Politiche();
+
 
 	// Costruttore senza catalogo: ne crea uno vuoto (così i test di registrazione continuano a funzionare)
 	public SistemaBiblioteca() {
@@ -20,6 +23,12 @@ public class SistemaBiblioteca {
 	// Costruttore con il catalogo della biblioteca
 	public SistemaBiblioteca(Catalogo catalogo) {
 		this.catalogo = catalogo;
+	}
+	
+	// Politiche di prestito
+
+	public Politiche getPolitiche() {
+		return politiche;
 	}
 
 	// Registrazione di una persona
@@ -45,6 +54,13 @@ public class SistemaBiblioteca {
 		return trovaPersona(codiceTessera);
 	}
 	
+	// Solo il responsabile può impostare le durate; durate non valide vengono rifiutate
+	public boolean impostaDurataPrestiti(String codiceTessera, int durataStandard, int durataNovita) {
+		Persona persona = trovaPersona(codiceTessera);
+		if (persona == null || persona.getRuolo() != Ruolo.RESPONSABILE) return false;
+		return politiche.impostaDurate(durataStandard, durataNovita);
+	}
+	
 	// Registra il prestito: associa la persona al libro, se è possibile
 	public Prestito registraPrestito(String codiceTessera, String isbn) {
 		Persona persona = trovaPersona(codiceTessera);
@@ -54,7 +70,10 @@ public class SistemaBiblioteca {
 		// La persona deve essere idonea e il libro disponibile
 		if (!persona.isIdoneaAlPrestito() || !libro.isDisponibile()) return null;
 		// Creiamo il prestito, segniamo il libro non disponibile e ricordiamo il prestito
-		Prestito prestito = new Prestito(persona, libro);
+		// La scadenza dipende dal tipo di libro e dalle durate decise dal responsabile
+		LocalDate oggi = LocalDate.now();
+		Prestito prestito = new Prestito(persona, libro, oggi, politiche.calcolaScadenza(libro, oggi));
+
 		libro.setDisponibile(false);
 		prestitiAttivi.put(isbn, prestito);
 		return prestito;
