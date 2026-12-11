@@ -24,6 +24,8 @@ public class SistemaBiblioteca {
 
 	// Registrazione di una persona
 	public Persona registra(String nome, String cognome, Ruolo ruolo) {
+		// Senza ruolo non si può creare la tessera: la registrazione non si fa
+		if (ruolo == null) return null;
 		// Crea il codice della tessera unendo prefisso e contatore formattato a 4 cifre (poiché sono circa 6000 iscritti)
 		String codice = ruolo.getPrefisso() + String.format("%04d", contatoreTessere++);
 		// Crea la nuova persona e la salva nella rubrica

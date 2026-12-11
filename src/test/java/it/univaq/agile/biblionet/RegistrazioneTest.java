@@ -52,5 +52,16 @@ public class RegistrazioneTest {
 		Persona seconda = sistema.registra("Anna", "Verdi", Ruolo.UTENTE);
 		assertNotEquals(prima.getCodiceTessera(), seconda.getCodiceTessera());
 	}
+	@Test
+	@DisplayName("Senza ruolo la registrazione non riesce e non assegna il numero di tessera")
+	void testRegistrazioneSenzaRuolo() {
+		SistemaBiblioteca sistema = new SistemaBiblioteca();
+		// Registrazione senza ruolo (null): rifiutata
+		assertNull(sistema.registra("Aurora", "Braconi", null));
+		// La registrazione successiva riceve comunque la prima tessera, U0001
+		Persona persona = sistema.registra("Anna", "Verdi", Ruolo.UTENTE);
+		assertEquals("U0001", persona.getCodiceTessera());
+	}
+
 }
 
