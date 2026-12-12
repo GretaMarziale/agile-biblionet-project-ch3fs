@@ -26,7 +26,6 @@ public class SistemaBiblioteca {
 	}
 	
 	// Politiche di prestito
-
 	public Politiche getPolitiche() {
 		return politiche;
 	}
@@ -61,6 +60,11 @@ public class SistemaBiblioteca {
 		return politiche.impostaDurate(durataStandard, durataNovita);
 	}
 	
+	// Prenotazione di un libro da parte di una persona, indicata con la tessera
+	public boolean prenota(String codiceTessera, String isbn) {
+		return catalogo.prenotaLibro(trovaPersona(codiceTessera), catalogo.trovaLibro(isbn));
+	}
+	
 	// Registra il prestito: associa la persona al libro, se è possibile
 	public Prestito registraPrestito(String codiceTessera, String isbn) {
 		Persona persona = trovaPersona(codiceTessera);
@@ -73,7 +77,6 @@ public class SistemaBiblioteca {
 		// La scadenza dipende dal tipo di libro e dalle durate decise dal responsabile
 		LocalDate oggi = LocalDate.now();
 		Prestito prestito = new Prestito(persona, libro, oggi, politiche.calcolaScadenza(libro, oggi));
-
 		libro.setDisponibile(false);
 		prestitiAttivi.put(isbn, prestito);
 		return prestito;
@@ -84,14 +87,16 @@ public class SistemaBiblioteca {
 		return prestitiAttivi.get(isbn);
 	}
 	
-	// Registra il rientro di un libro: chiude il prestito e rende il libro di nuovo disponibile 
+	// Registra il rientro di un libro: chiude il prestito. Se c'è qualcuno in coda la copia resta
+	// riservata al primo, altrimenti torna disponibile
 	 public boolean registraRestituzione(String isbn) { 
 		 Prestito prestito = prestitiAttivi.get(isbn); 
 		 // Se quel libro non è in prestito, non c'è niente da restituire 
 		 if (prestito == null) return false; 
-		 // Chiudiamo il prestito e rendiamo il libro di nuovo disponibile 
-		 prestito.getLibro().setDisponibile(true); 
+		 // Chiudiamo il prestito 
 		 prestitiAttivi.remove(isbn); 
+		 // Se nessuno è in coda la copia torna disponibile; altrimenti resta riservata al primo della coda
+		 if (prestito.getLibro().primoInCoda() == null) prestito.getLibro().setDisponibile(true); 
 		 return true;
 	 }
 }

@@ -31,6 +31,17 @@ public class Persona {
         return codice;
     }
     
+    @Override
+    public boolean equals(Object obj) {
+    	if(obj==null || !(obj instanceof Persona)) return false;
+    	return codice.equals(((Persona)obj).codice);
+    }
+    
+    @Override 
+    public int hashCode() { 
+    	return Objects.hashCode(codice); 
+    } 
+    
     // Una persona è idonea al prestito solo se è un utente iscritto (non un bibliotecario o il responsabile)
  	public boolean isIdoneaAlPrestito() {
  		return ruolo == Ruolo.UTENTE;

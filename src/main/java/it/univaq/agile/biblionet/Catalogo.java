@@ -30,14 +30,26 @@ public class Catalogo {
 		return new ArrayList<>(mappaLibri.values());
 	}
 	
-	public boolean prenotaLibro(Libro libro) { 
-		if (libro != null && mappaLibri.containsKey(libro.getIsbn()) && libro.isDisponibile()) { 
-			libro.setDisponibile(false);
+	// Prenotazione: la persona entra nella coda d'attesa del libro.
+	// Se la copia è libera, viene riservata a lei; se è occupata, aspetta il proprio turno.
+	public boolean prenotaLibro(Persona persona, Libro libro) { 
+		// Serve una persona idonea (un utente iscritto) e un libro presente nel catalogo
+		if (persona == null || !persona.isIdoneaAlPrestito()) return false;
+		if (libro == null || !mappaLibri.containsKey(libro.getIsbn())) return false;
+		// Ricordiamo se la copia è libera prima di mettere la persona in coda
+		boolean copiaLibera = libro.isDisponibile();
+		// Se la persona è già in coda per questo libro, la prenotazione non si ripete
+		if (!libro.aggiungiInCoda(persona)) return false;
+		// Con almeno una persona in coda il libro non è più "disponibile"
+		libro.setDisponibile(false);
+		if (copiaLibera) {
 			System.out.println("Prenotazione effettuata con successo per " + libro.getTitolo() +
 					". Puoi ritirare la tua copia presso la biblioteca.");
-			return true;
+		} else {
+			System.out.println("Prenotazione effettuata per " + libro.getTitolo() +
+					": sei in posizione " + libro.posizioneInCoda(persona) + " nella coda d'attesa.");
 		}
-		return false; 
+		return true;
 	}
 	
 	// Cerca un libro con il suo ISBN. Se non esiste restituisce null

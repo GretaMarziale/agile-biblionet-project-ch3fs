@@ -52,9 +52,9 @@ public class Demo {
 	System.out.println();
 	System.out.println("---- UE-04 Prenotazione dei libri: Come utente, voglio poter prenotare i libri che mi interessano "
 			+ "così da effettuarne il prestito non appena disponibili ----");
-	catalogo.prenotaLibro(promessiSposi);
+	catalogo.prenotaLibro(utente, promessiSposi);
 	System.out.println("Disponibile dopo la prenotazione? " + promessiSposi.isDisponibile());
-	System.out.println("Seconda prenotazione dello stesso libro riuscita? " + catalogo.prenotaLibro(promessiSposi));
+	System.out.println("Seconda prenotazione dello stesso libro riuscita? " + catalogo.prenotaLibro(utente, promessiSposi));
 	
 	//  UE-07: Registrazione del prestito
 	System.out.println();

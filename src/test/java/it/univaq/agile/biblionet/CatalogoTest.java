@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 public class CatalogoTest {
 	private Catalogo catalogo;
+	private Persona utente;
+	private Persona bibliotecario;
+	private Persona responsabile;
 
 	//eseguito prima di ogni test e per creare un catalogo con 2 libri
 	@BeforeEach
@@ -31,6 +34,10 @@ public class CatalogoTest {
 		libri.add(harryPotter);
 		libri.add(promessiSposi);
 		catalogo = new Catalogo(libri);
+		// Chi prenota: un utente (idoneo) e un bibliotecario (non idoneo)
+		utente = new Persona("Aurora", "Braconi", Ruolo.UTENTE, "U0001");
+		bibliotecario = new Persona("Anna", "Verdi", Ruolo.BIBLIOTECARIO, "B0002");
+		responsabile = new Persona("Greta", "Rossi", Ruolo.RESPONSABILE, "R0001");
 	}
 
 	@Test
@@ -94,7 +101,7 @@ public class CatalogoTest {
 		// Prendiamo il primo libro del catalogo (Harry Potter, disponibile)
 		Libro libro = catalogo.getElencoLibri().get(0);
 		// Prenotiamo il libro
-		boolean prenotato = catalogo.prenotaLibro(libro);
+		boolean prenotato = catalogo.prenotaLibro(utente, libro);
 		// La prenotazione deve essere andata a buon fine
 		assertTrue(prenotato);
 	}
@@ -105,28 +112,59 @@ public class CatalogoTest {
 		// Prendiamo Harry Potter, che è disponibile
 		Libro libro = catalogo.getElencoLibri().get(0);
 		// Prenotiamo il libro
-		catalogo.prenotaLibro(libro);
+		catalogo.prenotaLibro(utente, libro);
 		// Il libro prenotato non deve più essere disponibile
 		assertFalse(catalogo.getElencoLibri().get(0).isDisponibile());
 	}
 	
 	@Test
-	@DisplayName("Un libro non disponibile non si può prenotare")
-	void testPrenotazioneLibroNonDisponibile() {
+	@DisplayName("Un libro già occupato si può prenotare: la persona entra nella coda d'attesa")
+	void testPrenotazioneLibroOccupatoMetteInCoda() {
 		// Prendiamo I promessi sposi, che non è disponibile
 		Libro libro = catalogo.getElencoLibri().get(1);
-		// La prenotazione non deve riuscire
-		assertFalse(catalogo.prenotaLibro(libro));
+		// La prenotazione riesce e la persona è la prima della coda
+		assertTrue(catalogo.prenotaLibro(utente, libro));
+		assertEquals(1, libro.posizioneInCoda(utente));
 	}
 
 	@Test
-	@DisplayName("Lo stesso libro non si può prenotare due volte")
-	void testPrenotazioneDoppia() {
+	@DisplayName("La stessa persona non si può mettere in coda due volte per lo stesso libro")
+	void testPrenotazioneDoppiaStessaPersona() {
 		// Prendiamo Harry Potter, che è disponibile
 		Libro libro = catalogo.getElencoLibri().get(0);
-		// La prima prenotazione riesce, la seconda no
-		assertTrue(catalogo.prenotaLibro(libro));
-		assertFalse(catalogo.prenotaLibro(libro));
+		// La prima prenotazione riesce, la seconda della stessa persona no
+		assertTrue(catalogo.prenotaLibro(utente, libro));
+		assertFalse(catalogo.prenotaLibro(utente, libro));
+	}
+
+	@Test
+	@DisplayName("Una seconda persona che prenota lo stesso libro entra in coda in seconda posizione")
+	void testSecondaPersonaInCoda() {
+		Libro libro = catalogo.getElencoLibri().get(0);
+		Persona altroUtente = new Persona("Greta", "Rossi", Ruolo.UTENTE, "U0003");
+		catalogo.prenotaLibro(utente, libro);
+		assertTrue(catalogo.prenotaLibro(altroUtente, libro));
+		// L'ordine di arrivo è rispettato
+		assertEquals(1, libro.posizioneInCoda(utente));
+		assertEquals(2, libro.posizioneInCoda(altroUtente));
+	}
+
+	@Test
+	@DisplayName("Un bibliotecario non può prenotare un libro")
+	void testPrenotazioneNegataAlBibliotecario() {
+		Libro libro = catalogo.getElencoLibri().get(0);
+		assertFalse(catalogo.prenotaLibro(bibliotecario, libro));
+		// Il libro resta disponibile
+		assertTrue(libro.isDisponibile());
+	}
+	
+	@Test
+	@DisplayName("Un responsabile non può prenotare un libro")
+	void testPrenotazioneNegataAlResponsabile() {
+		Libro libro = catalogo.getElencoLibri().get(0);
+		assertFalse(catalogo.prenotaLibro(responsabile, libro));
+		// Il libro resta disponibile
+		assertTrue(libro.isDisponibile());
 	}
 
 	@Test
@@ -139,13 +177,21 @@ public class CatalogoTest {
 		Libro estraneo = new Libro("Il Signore degli Anelli", autori, "Bompiani", 1954,
 				"978-88-04-8", "Fantasy", "Italiano", "14+", false, true);
 		// La prenotazione non deve riuscire
-		assertFalse(catalogo.prenotaLibro(estraneo));
+		assertFalse(catalogo.prenotaLibro(utente, estraneo));
 	}
 
 	@Test
 	@DisplayName("Non si può prenotare senza scegliere nessun libro")
 	void testPrenotazioneSenzaLibro() {
 		// Se non scegliamo nessun libro (null), la prenotazione non deve riuscire
-		assertFalse(catalogo.prenotaLibro(null));
+		assertFalse(catalogo.prenotaLibro(utente, null));
+	}
+	
+
+	@Test
+	@DisplayName("Non si può prenotare senza indicare la persona")
+	void testPrenotazioneSenzaPersona() {
+		Libro libro = catalogo.getElencoLibri().get(0);
+		assertFalse(catalogo.prenotaLibro(null, libro));
 	}
 }

@@ -1,5 +1,5 @@
 package it.univaq.agile.biblionet;
-import java.util.List;
+import java.util.*;
 
 public class Libro {
 	private String titolo;
@@ -12,6 +12,8 @@ public class Libro {
 	private String fasciaEta;
 	private boolean novita;
 	private boolean disponibile;
+	// Utenti in attesa, conservati nell'ordine in cui hanno prenotato
+	private Queue<Persona> codaAttesa = new LinkedList<>();
 	
 	public Libro(String titolo,List<String> autori,String editore,int anno,String isbn,
 			String genere,String lingua,String fasciaEta,boolean novita,boolean disponibile) {
@@ -87,6 +89,37 @@ public class Libro {
 	public void setDisponibile(boolean disponibile) {
 		this.disponibile = disponibile;
 	}
+	
+	// Aggiunge una persona in fondo alla coda.
+	// Restituisce false se la persona è nulla o è già in coda.
+	public boolean aggiungiInCoda(Persona persona) {
+	    if (persona == null || codaAttesa.contains(persona)) return false;
+	    return codaAttesa.add(persona);
+	}
+
+	// Restituisce la persona che ha la precedenza, senza rimuoverla.
+	public Persona primoInCoda() {
+	    return codaAttesa.peek();
+	}
+
+	// Rimuove dalla coda la persona che ha ritirato il libro.
+	public Persona rimuoviPrimoDallaCoda() {
+	    return codaAttesa.poll();
+	}
+
+	// Restituisce la posizione della persona: 1 è il primo posto.
+	// Restituisce 0 se la persona non è in coda.
+	public int posizioneInCoda(Persona persona) {
+	    int posizione = 1;
+	    for (Persona personaInCoda : codaAttesa) {
+	        if (personaInCoda.equals(persona)) {
+	            return posizione;
+	        }
+	        posizione++;
+	    }
+	    return 0;
+	}
+
 }
 
 
