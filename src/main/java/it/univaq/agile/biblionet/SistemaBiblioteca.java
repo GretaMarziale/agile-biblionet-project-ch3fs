@@ -71,8 +71,18 @@ public class SistemaBiblioteca {
 		Libro libro = catalogo.trovaLibro(isbn);
 		// Se la persona o il libro non esistono, il prestito non si fa
 		if (persona == null || libro == null) return null;
-		// La persona deve essere idonea e il libro disponibile
-		if (!persona.isIdoneaAlPrestito() || !libro.isDisponibile()) return null;
+		// Solo un utente può prendere in prestito, e solo se il libro non è già in prestito
+		if (!persona.isIdoneaAlPrestito() || prestitiAttivi.containsKey(isbn)) return null;
+		// Se qualcuno è in coda, la copia è riservata al primo: solo lui può ritirarla
+		Persona primoInCoda = libro.primoInCoda();
+		if (primoInCoda != null) {
+			if (!primoInCoda.equals(persona)) return null;
+			// Ritira la copia: esce dalla coda
+			libro.rimuoviPrimoDallaCoda();
+	    } else if (!libro.isDisponibile()) {
+	    	// Nessuno in coda, ma il libro non è disponibile: non si presta
+	    	return null;
+	    }
 		// Creiamo il prestito, segniamo il libro non disponibile e ricordiamo il prestito
 		// La scadenza dipende dal tipo di libro e dalle durate decise dal responsabile
 		LocalDate oggi = LocalDate.now();
@@ -99,4 +109,25 @@ public class SistemaBiblioteca {
 		 if (prestito.getLibro().primoInCoda() == null) prestito.getLibro().setDisponibile(true); 
 		 return true;
 	 }
+	 
+	// UE-05: elenco delle copie riservate (in coda c'è qualcuno e il libro non è ancora stato ritirato)
+		public List<Libro> getCopieRiservate() {
+			List<Libro> riservate = new ArrayList<>();
+			for (Libro libro : catalogo.getElencoLibri()) {
+				if (libro.primoInCoda() != null && !prestitiAttivi.containsKey(libro.getIsbn())) {
+					riservate.add(libro);
+				}
+			}
+			return riservate;
+		}
+
+		// Stampa le copie riservate e per chi sono (per il bibliotecario)
+		public void mostraCopieRiservate() {
+			for (Libro libro : getCopieRiservate()) {
+				Persona p = libro.primoInCoda();
+				System.out.println(libro.getTitolo() + " - riservata a " + p.getNome() + " " + p.getCognome()
+						+ " (tessera " + p.getCodiceTessera() + ")");
+			}
+		}
+
 }
