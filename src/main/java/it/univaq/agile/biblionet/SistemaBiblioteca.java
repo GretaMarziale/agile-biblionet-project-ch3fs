@@ -99,7 +99,7 @@ public class SistemaBiblioteca {
 	
 	// Registra il rientro di un libro: chiude il prestito. Se c'è qualcuno in coda la copia resta
 	// riservata al primo, altrimenti torna disponibile
-	 public boolean registraRestituzione(String isbn) { 
+	public boolean registraRestituzione(String isbn) { 
 		 Prestito prestito = prestitiAttivi.get(isbn); 
 		 // Se quel libro non è in prestito, non c'è niente da restituire 
 		 if (prestito == null) return false; 
@@ -110,8 +110,11 @@ public class SistemaBiblioteca {
 		 return true;
 	 }
 	 
-	// UE-05: elenco delle copie riservate (in coda c'è qualcuno e il libro non è ancora stato ritirato)
-		public List<Libro> getCopieRiservate() {
+	 // Elenco delle copie riservate (in coda c'è qualcuno e il libro non è ancora stato ritirato).
+	 // Lo può vedere solo il bibliotecario: per tutti gli altri (o tessera inesistente) restituisce null
+	 public List<Libro> getCopieRiservate(String codiceTessera) {
+			Persona richiedente = trovaPersona(codiceTessera);
+			if (richiedente == null || richiedente.getRuolo() != Ruolo.BIBLIOTECARIO) return null;
 			List<Libro> riservate = new ArrayList<>();
 			for (Libro libro : catalogo.getElencoLibri()) {
 				if (libro.primoInCoda() != null && !prestitiAttivi.containsKey(libro.getIsbn())) {
@@ -119,15 +122,21 @@ public class SistemaBiblioteca {
 				}
 			}
 			return riservate;
-		}
+	 }
 
-		// Stampa le copie riservate e per chi sono (per il bibliotecario)
-		public void mostraCopieRiservate() {
-			for (Libro libro : getCopieRiservate()) {
+	 // Stampa per il bibliotecario le copie riservate e per chi sono
+	 public void mostraCopieRiservate(String codiceTessera) {
+		    List<Libro> riservate = getCopieRiservate(codiceTessera);
+			// Se chi chiede non è un bibliotecario il sistema rifiuta
+			if (riservate == null) {
+				System.out.println("Operazione non consentita.");
+				return;
+			}
+			for (Libro libro : riservate) {
 				Persona p = libro.primoInCoda();
 				System.out.println(libro.getTitolo() + " - riservata a " + p.getNome() + " " + p.getCognome()
 						+ " (tessera " + p.getCodiceTessera() + ")");
 			}
-		}
-
+	 }
+	 
 }
