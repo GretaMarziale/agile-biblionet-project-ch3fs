@@ -78,4 +78,38 @@ public class CodaTest {
 		assertFalse(biblioteca.prenota("U9999", "978-88-04-6"));
 		assertFalse(biblioteca.prenota(utente1.getCodiceTessera(), "000-00-00-0"));
 	}
+	
+	@Test
+	@DisplayName("UE-06: Dato che un utente è in coda d'attesa per un libro, quando visualizza la coda, allora il sistema gli mostra la sua posizione...")
+	void testUtenteVedeLaSuaPosizione() {
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
+		Persona terzo = biblioteca.registra("Luca", "Bianchi", Ruolo.UTENTE);
+		biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-6");
+		biblioteca.prenota(terzo.getCodiceTessera(), "978-88-04-6");
+		// Ognuno vede la propria posizione (utente1 ha preso in prestito, quindi non è più in coda)
+		assertEquals(1, biblioteca.posizioneInCoda(utente2.getCodiceTessera(), "978-88-04-6"));
+		assertEquals(2, biblioteca.posizioneInCoda(terzo.getCodiceTessera(), "978-88-04-6"));
+	}
+
+	@Test
+	@DisplayName("UE-06: ... così da sapere quando sarà il suo turno.")
+	void testLaPosizioneAvanza() {
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
+		Persona terzo = biblioteca.registra("Luca", "Bianchi", Ruolo.UTENTE);
+		biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-6");
+		biblioteca.prenota(terzo.getCodiceTessera(), "978-88-04-6");
+		// Il primo restituisce, il secondo in coda ritira: il terzo avanza al primo posto (la posizione avanza quando chi precede ritira il libro)
+		biblioteca.registraRestituzione(bibliotecario.getCodiceTessera(), "978-88-04-6");
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente2.getCodiceTessera(), "978-88-04-6");
+		assertEquals(1, biblioteca.posizioneInCoda(terzo.getCodiceTessera(), "978-88-04-6"));
+	}
+
+	@Test
+	@DisplayName("Chi non è in coda, o usa una tessera o un ISBN inesistenti, non ha nessuna posizione (0)")
+	void testPosizioneZeroSeNonInCoda() {
+		assertEquals(0, biblioteca.posizioneInCoda(utente1.getCodiceTessera(), "978-88-04-6"));
+		assertEquals(0, biblioteca.posizioneInCoda("U9999", "978-88-04-6"));
+		assertEquals(0, biblioteca.posizioneInCoda(utente1.getCodiceTessera(), "000-00-00-0"));
+	}
+
 }

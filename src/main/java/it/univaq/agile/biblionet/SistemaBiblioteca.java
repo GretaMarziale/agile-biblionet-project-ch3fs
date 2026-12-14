@@ -149,4 +149,24 @@ public class SistemaBiblioteca {
 			}
 	 }
 	 
+	// Restituisce la posizione di una persona nella coda d'attesa di un libro (1 = è il suo turno). Restituisce 0 se la tessera o l'ISBN non esistono, oppure se la persona non è in coda
+		public int posizioneInCoda(String codiceTessera, String isbn) {
+			Persona persona = trovaPersona(codiceTessera);
+			Libro libro = catalogo.trovaLibro(isbn);
+			if (persona == null || libro == null) return 0;
+			return libro.posizioneInCoda(persona);
+		}
+
+		// Mostra a schermo la posizione in coda, così l'utente sa quando sarà il suo turno
+		public void mostraPosizioneInCoda(String codiceTessera, String isbn) {
+			int posizione = posizioneInCoda(codiceTessera, isbn);
+			if (posizione == 0) {
+				System.out.println("Non sei in coda per questo libro.");
+			} else if (posizione == 1) {
+				System.out.println("Sei in posizione 1: è il tuo turno!");
+			} else {
+				System.out.println("Sei in posizione " + posizione + " nella coda d'attesa.");
+			}
+		}
+
 }
