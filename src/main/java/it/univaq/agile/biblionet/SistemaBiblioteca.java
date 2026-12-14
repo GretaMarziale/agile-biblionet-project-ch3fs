@@ -137,59 +137,79 @@ public class SistemaBiblioteca {
 
 	 // Stampa per il bibliotecario le copie riservate e per chi sono
 	 public void mostraCopieRiservate(String codiceTessera) {
-		    List<Libro> riservate = getCopieRiservate(codiceTessera);
-			// Se chi chiede non è un bibliotecario il sistema rifiuta
-			if (riservate == null) {
-				System.out.println("Operazione non consentita.");
-				return;
-			}
-			for (Libro libro : riservate) {
-				Persona p = libro.primoInCoda();
-				System.out.println(libro.getTitolo() + " - riservata a " + p.getNome() + " " + p.getCognome()
-						+ " (tessera " + p.getCodiceTessera() + ")");
-			}
+		 List<Libro> riservate = getCopieRiservate(codiceTessera);
+		 // Se chi chiede non è un bibliotecario il sistema rifiuta
+		 if (riservate == null) {
+			 System.out.println("Operazione non consentita.");
+			 return;
+		 }
+		 for (Libro libro : riservate) {
+			 Persona p = libro.primoInCoda();
+			 System.out.println(libro.getTitolo() + " - riservata a " + p.getNome() + " " + p.getCognome()
+				+ " (tessera " + p.getCodiceTessera() + ")");
+		 }
 	 }
 	 
-	// Restituisce la posizione di una persona nella coda d'attesa di un libro (1 = è il suo turno). Restituisce 0 se la tessera o l'ISBN non esistono, oppure se la persona non è in coda
-		public int posizioneInCoda(String codiceTessera, String isbn) {
-			Persona persona = trovaPersona(codiceTessera);
-			Libro libro = catalogo.trovaLibro(isbn);
-			if (persona == null || libro == null) return 0;
-			return libro.posizioneInCoda(persona);
-		}
+	 // Restituisce la posizione di una persona nella coda d'attesa di un libro (1 = è il suo turno). Restituisce 0 se la tessera o l'ISBN non esistono, oppure se la persona non è in coda
+	 public int posizioneInCoda(String codiceTessera, String isbn) {
+		 Persona persona = trovaPersona(codiceTessera);
+		 Libro libro = catalogo.trovaLibro(isbn);
+		 if (persona == null || libro == null) return 0;
+		 return libro.posizioneInCoda(persona);
+	 }
 
-	// Elenco dei prestiti in corso di una persona, nell'ordine in cui sono stati fatti. Se la tessera non esiste o l'utente non ha prestiti restituisce una lista vuota. Solo gli utenti possono avere prestiti: per bibliotecario e responsabile restituisce null (non autorizzato)
-		public List<Prestito> getPrestiti(String codiceTessera) {
-			List<Prestito> prestitiPersona = new ArrayList<>();
-			Persona persona = trovaPersona(codiceTessera);
-			if (persona == null) return prestitiPersona;
-			if (!persona.isIdoneaAlPrestito()) return null;
-			// Scorriamo i prestiti in corso e teniamo solo quelli della persona
-			for (Prestito prestito : prestitiAttivi.values()) {
-				if (prestito.getPersona().equals(persona)) prestitiPersona.add(prestito);
-			}
-			return prestitiPersona;
-		}
+	 // Elenco dei prestiti in corso di una persona, nell'ordine in cui sono stati fatti. Se la tessera non esiste o l'utente non ha prestiti restituisce una lista vuota. Solo gli utenti possono avere prestiti: per bibliotecario e responsabile restituisce null (non autorizzato)
+	 public List<Prestito> getPrestiti(String codiceTessera) {
+		 List<Prestito> prestitiPersona = new ArrayList<>();
+		 Persona persona = trovaPersona(codiceTessera);
+	     if (persona == null) return prestitiPersona;
+		 if (!persona.isIdoneaAlPrestito()) return null;
+		 // Scorriamo i prestiti in corso e teniamo solo quelli della persona
+		 for (Prestito prestito : prestitiAttivi.values()) {
+			 if (prestito.getPersona().equals(persona)) prestitiPersona.add(prestito);
+		 }
+		 return prestitiPersona;
+	 }
 
-	// Mostra a schermo i prestiti dell'utente con le relative scadenze, così può tenerne traccia. Ogni Prestito dà il libro (getLibro) e la data di scadenza (getDataScadenza).
-		public void mostraPrestiti(String codiceTessera) {
-			if (trovaPersona(codiceTessera) == null) {
-				System.out.println("Tessera non riconosciuta.");
-				return;
-			}
-			List<Prestito> prestitiPersona = getPrestiti(codiceTessera);
-			// null = la persona non è un utente: il sistema rifiuta
-			if (prestitiPersona == null) {
-				System.out.println("Operazione non consentita.");
-				return;
-			}
-			if (prestitiPersona.isEmpty()) {
-				System.out.println("Non hai nessun prestito in corso.");
-				return;
-			}
-			for (Prestito prestito : prestitiPersona) {
-				System.out.println("- " + prestito.getLibro().getTitolo() + ": da restituire entro il " + prestito.getDataScadenza());
-			}
-		}
+	 // Mostra a schermo i prestiti dell'utente con le relative scadenze, così può tenerne traccia. Ogni Prestito dà il libro (getLibro) e la data di scadenza (getDataScadenza).
+	 public void mostraPrestiti(String codiceTessera) {
+		 if (trovaPersona(codiceTessera) == null) {
+			 System.out.println("Tessera non riconosciuta.");
+			 return;
+		 }
+		 List<Prestito> prestitiPersona = getPrestiti(codiceTessera);
+		 // null = la persona non è un utente: il sistema rifiuta
+		 if (prestitiPersona == null) {
+			 System.out.println("Operazione non consentita.");
+			 return;
+		 }
+		 if (prestitiPersona.isEmpty()) {
+			 System.out.println("Non hai nessun prestito in corso.");
+			 return;
+		 }
+		 for (Prestito prestito : prestitiPersona) {
+			 System.out.println("- " + prestito.getLibro().getTitolo() + ": da restituire entro il " + prestito.getDataScadenza());
+		 }
+	 }
+		
+	 // Richiesta di rinnovo di un prestito. Restituisce true se il rinnovo è concesso, false se è rifiutato. 
+	 // Il rinnovo è concesso solo se: il prestito esiste ed è della persona che lo chiede, il prestito non è 
+	 // già stato rinnovato (si rinnova una sola volta) e nessuno è in coda per quel libro
+	 public boolean rinnovaPrestito(String codiceTessera, String isbn) {
+		 Persona persona = trovaPersona(codiceTessera);
+		 Prestito prestito = prestitiAttivi.get(isbn);
+		 // Senza persona o senza prestito in corso per quel libro non c'è niente da rinnovare
+		 if (persona == null || prestito == null) return false;
+		 // Può rinnovare solo chi ha preso il libro
+		 if (!prestito.getPersona().equals(persona)) return false;
+		 // Un prestito si può rinnovare una sola volta
+		 if (prestito.isRinnovato()) return false;
+		 // Se qualcuno è in coda il libro spetta a lui: il rinnovo viene rifiutato
+		 Libro libro = prestito.getLibro();
+		 if (libro.primoInCoda() != null) return false;
+	 	 // La nuova scadenza si calcola dalla scadenza attuale, con la durata decisa dal responsabile (UE-02A)
+		 prestito.rinnova(politiche.calcolaScadenza(libro, prestito.getDataScadenza()));
+		 return true;
+	 }
 
 }

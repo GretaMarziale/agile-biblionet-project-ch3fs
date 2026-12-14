@@ -73,7 +73,7 @@ public class PrestitoTest {
 	
 	@Test
 	@DisplayName("Il catalogo ritrova un libro dal suo ISBN")
-	void testLibroRitrovatoDalIsbn() {
+	void testLibroRitrovatoDallIsbn() {
 		// Lista degli autori del libro
 		List<String> autori = new ArrayList<>();
 		autori.add("J.K. Rowling");
