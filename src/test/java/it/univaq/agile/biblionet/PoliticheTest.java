@@ -59,8 +59,8 @@ public class PoliticheTest {
 	@DisplayName("UE-02A: ... e, al momento di ogni prestito/rinnovo, calcola in automatico la data di restituzione corretta in base al tipo di libro.")
 	void testScadenzaCalcolataSecondoIlTipoDiLibro() {
 		// Un libro standard e una novità, con le durate di partenza
-		Prestito standard = biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-8");
-		Prestito novita = biblioteca.registraPrestito(utente2.getCodiceTessera(), "978-88-04-6");
+		Prestito standard = biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-8");
+		Prestito novita = biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente2.getCodiceTessera(), "978-88-04-6");
 		// La scadenza è la data del prestito più 30 giorni (standard) o più 14 giorni (novità)
 		assertEquals(standard.getDataPrestito().plusDays(30), standard.getDataScadenza());
 		assertEquals(novita.getDataPrestito().plusDays(14), novita.getDataScadenza());
@@ -70,7 +70,7 @@ public class PoliticheTest {
 	@DisplayName("Dopo aver cambiato le durate, i nuovi prestiti usano quelle nuove")
 	void testNuoveDurateUsateNeiPrestiti() {
 		biblioteca.impostaDurataPrestiti(responsabile.getCodiceTessera(), 20, 7);
-		Prestito prestito = biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-8");
+		Prestito prestito = biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-8");
 		assertEquals(prestito.getDataPrestito().plusDays(20), prestito.getDataScadenza());
 	}
 

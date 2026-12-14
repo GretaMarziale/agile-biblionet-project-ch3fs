@@ -65,8 +65,16 @@ public class SistemaBiblioteca {
 		return catalogo.prenotaLibro(trovaPersona(codiceTessera), catalogo.trovaLibro(isbn));
 	}
 	
-	// Registra il prestito: associa la persona al libro, se è possibile
-	public Prestito registraPrestito(String codiceTessera, String isbn) {
+	// Vero se la tessera appartiene a un bibliotecario (solo lui può usare le funzioni del banco)
+	private boolean isBibliotecario(String codiceTessera) {
+		Persona p = trovaPersona(codiceTessera);
+		return p != null && p.getRuolo() == Ruolo.BIBLIOTECARIO;
+	}
+
+	// Registra il prestito: associa la persona al libro, se è possibile.
+	// Lo può fare solo il bibliotecario: la sua tessera è il primo parametro
+	public Prestito registraPrestito(String tesseraBibliotecario, String codiceTessera, String isbn) {
+		if (!isBibliotecario(tesseraBibliotecario)) return null;
 		Persona persona = trovaPersona(codiceTessera);
 		Libro libro = catalogo.trovaLibro(isbn);
 		// Se la persona o il libro non esistono, il prestito non si fa
@@ -99,15 +107,17 @@ public class SistemaBiblioteca {
 	
 	// Registra il rientro di un libro: chiude il prestito. Se c'è qualcuno in coda la copia resta
 	// riservata al primo, altrimenti torna disponibile
-	public boolean registraRestituzione(String isbn) { 
-		 Prestito prestito = prestitiAttivi.get(isbn); 
-		 // Se quel libro non è in prestito, non c'è niente da restituire 
-		 if (prestito == null) return false; 
-		 // Chiudiamo il prestito 
-		 prestitiAttivi.remove(isbn); 
-		 // Se nessuno è in coda la copia torna disponibile; altrimenti resta riservata al primo della coda
-		 if (prestito.getLibro().primoInCoda() == null) prestito.getLibro().setDisponibile(true); 
-		 return true;
+	public boolean registraRestituzione(String tesseraBibliotecario, String isbn) {
+		// Solo il bibliotecario può registrare un rientro
+		if (!isBibliotecario(tesseraBibliotecario)) return false;
+		Prestito prestito = prestitiAttivi.get(isbn);
+		// Se quel libro non è in prestito, non c'è niente da restituire 
+		if (prestito == null) return false; 
+		// Chiudiamo il prestito 
+		prestitiAttivi.remove(isbn); 
+		// Se nessuno è in coda la copia torna disponibile; altrimenti resta riservata al primo della coda
+		if (prestito.getLibro().primoInCoda() == null) prestito.getLibro().setDisponibile(true); 
+		return true;
 	 }
 	 
 	 // Elenco delle copie riservate (in coda c'è qualcuno e il libro non è ancora stato ritirato).

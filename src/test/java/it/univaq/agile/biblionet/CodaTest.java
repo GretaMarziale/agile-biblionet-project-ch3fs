@@ -10,6 +10,7 @@ public class CodaTest {
 	private SistemaBiblioteca biblioteca;
 	private Persona utente1;
 	private Persona utente2;
+	private Persona bibliotecario;
 	private Libro harryPotter;
 
 	// Prima di ogni test: una biblioteca con Harry Potter (disponibile) e due utenti registrati
@@ -25,13 +26,15 @@ public class CodaTest {
 
 		utente1 = biblioteca.registra("Aurora", "Braconi", Ruolo.UTENTE);
 		utente2 = biblioteca.registra("Greta", "Rossi", Ruolo.UTENTE);
+		bibliotecario = biblioteca.registra("Anna", "Verdi", Ruolo.BIBLIOTECARIO);
+
 	}
 
 	@Test
 	@DisplayName("UE-17: Dato che un libro è 'riservato' o 'disponibile', quando un utente lo prenota, allora il sistema lo inserisce nella coda d'attesa di quel libro...")
 	void testPrenotazioneDiLibroInPrestitoMetteInCoda() {
 		// Il primo utente prende in prestito Harry Potter: ora è occupato
-		biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
 		// Il secondo utente lo prenota e va in coda
 		assertTrue(biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-6"));
 		assertEquals(1, harryPotter.posizioneInCoda(utente2));
@@ -40,10 +43,10 @@ public class CodaTest {
 	@Test
 	@DisplayName("UE-17: ... e, alla restituzione della copia, la riserva al primo utente della coda invece di renderla disponibile...")
 	void testRestituzioneRiservaLaCopiaAlPrimo() {
-		biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
 		biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-6");
 		// Il primo utente restituisce il libro
-		biblioteca.registraRestituzione("978-88-04-6");
+		biblioteca.registraRestituzione(bibliotecario.getCodiceTessera(), "978-88-04-6");
 		// La copia non è disponibile per tutti: è riservata al secondo utente, che è primo in coda
 		assertFalse(harryPotter.isDisponibile());
 		assertEquals(utente2, harryPotter.primoInCoda());
@@ -52,8 +55,8 @@ public class CodaTest {
 	@Test
 	@DisplayName("UE-17: ... (se la coda non è vuota).")
 	void testRestituzioneSenzaCodaRendeDisponibile() {
-		biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
-		biblioteca.registraRestituzione("978-88-04-6");
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
+		biblioteca.registraRestituzione(bibliotecario.getCodiceTessera(), "978-88-04-6");
 		// se la coda è vuota la copia restituita torna disponibile
 		assertTrue(harryPotter.isDisponibile());
 	}
@@ -61,7 +64,7 @@ public class CodaTest {
 	@Test
 	@DisplayName("La coda rispetta l'ordine di arrivo")
 	void testOrdineDellaCoda() {
-		biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
 		Persona terzo = biblioteca.registra("Luca", "Bianchi", Ruolo.UTENTE);
 		biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-6");
 		biblioteca.prenota(terzo.getCodiceTessera(), "978-88-04-6");

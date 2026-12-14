@@ -60,7 +60,7 @@ public class Demo {
 	System.out.println();
 	System.out.println("---- UE-07 Registrazione del prestito: Come bibliotecario, voglio identificare l'utente e la copia al banco,"
 			+ " così che posso effettuare la registrazione del prestito ----");
-	Prestito prestito = biblioteca.registraPrestito(utente.getCodiceTessera(), "978-88-04-6");
+	Prestito prestito = biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente.getCodiceTessera(), "978-88-04-6");
 	System.out.println("Prestito registrato: " + prestito.getPersona().getNome() + " ha preso "
 	+ prestito.getLibro().getTitolo());
 	System.out.println("Harry Potter è disponibile? " + harryPotter.isDisponibile());
@@ -68,22 +68,22 @@ public class Demo {
 	System.out.println();
 	System.out.println("Casi in cui il prestito viene rifiutato (risultato null = rifiutato):");
 	System.out.println("- Bibliotecario come richiedente: "
-	+ biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), "978-88-04-8"));
+	+ biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), bibliotecario.getCodiceTessera(), "978-88-04-8"));
 	System.out.println("- Libro già in prestito: "
-	+ biblioteca.registraPrestito(utente.getCodiceTessera(), "978-88-04-6"));
+	+ biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente.getCodiceTessera(), "978-88-04-6"));
 	System.out.println("- Tessera inesistente: "
-	+ biblioteca.registraPrestito("U9999", "978-88-04-8"));
+	+ biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), "U9999", "978-88-04-8"));
 	System.out.println("- ISBN inesistente: "
-	+ biblioteca.registraPrestito(utente.getCodiceTessera(), "000-00-00-0"));
+	+ biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente.getCodiceTessera(), "000-00-00-0"));
 	
 	//  UE-10: Restituzione di una copia
 	System.out.println();
 	System.out.println("---- UE-10 Restituzione di una copia: Come bibliotecario, voglio registrare la restituzione di una copia al banco,"
 			+ " così che il sistema aggiorni lo stato della copia a disponibile  ----");
-	boolean restituito = biblioteca.registraRestituzione("978-88-04-6");
+	boolean restituito = biblioteca.registraRestituzione(bibliotecario.getCodiceTessera(), "978-88-04-6");
 	System.out.println("Restituzione riuscita? " + restituito);
 	System.out.println("Harry Potter è di nuovo disponibile? " + harryPotter.isDisponibile());
-	System.out.println("Restituirlo una seconda volta riesce? " + biblioteca.registraRestituzione("978-88-04-6"));
+	System.out.println("Restituirlo una seconda volta riesce? " + biblioteca.registraRestituzione(bibliotecario.getCodiceTessera(), "978-88-04-6"));
 	
 	// Stato finale
 	System.out.println();

@@ -37,7 +37,7 @@ public class PrenotazioniRiservateTest {
     @DisplayName("Dato che una copia è riservata a un utente, quando il bibliotecario registra il prestito a quell'utente, allora il prestito viene registrato")
     void testPrestitoAlPrimoInCoda() {
         biblioteca.prenota(utente1.getCodiceTessera(), "978-88-04-6");
-        Prestito prestito = biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
+        Prestito prestito = biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
         assertNotNull(prestito);
         // Dopo il ritiro, l'utente esce dalla coda.
         assertEquals(0, harryPotter.posizioneInCoda(utente1));
@@ -47,7 +47,7 @@ public class PrenotazioniRiservateTest {
     @DisplayName("Dato che una copia è riservata a un utente, quando il prestito è chiesto per un altro utente, allora viene rifiutato")
     void testPrestitoAdAltroUtenteRifiutato() {
         biblioteca.prenota(utente1.getCodiceTessera(), "978-88-04-6");
-        assertNull(biblioteca.registraPrestito(utente2.getCodiceTessera(), "978-88-04-6"));
+        assertNull(biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente2.getCodiceTessera(), "978-88-04-6"));
         // La copia resta riservata al primo utente in coda.
         assertEquals(utente1, harryPotter.primoInCoda());
     }
@@ -55,10 +55,10 @@ public class PrenotazioniRiservateTest {
     @Test
     @DisplayName("Dopo il ritiro del primo, il secondo in coda diventa il primo")
     void testDopoRitiroIlSecondoDiventaPrimo() {
-        biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
+        biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
         biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-6");
-        biblioteca.registraRestituzione("978-88-04-6");
-        assertNotNull(biblioteca.registraPrestito(utente2.getCodiceTessera(), "978-88-04-6"));
+        biblioteca.registraRestituzione(bibliotecario.getCodiceTessera(), "978-88-04-6");
+        assertNotNull(biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente2.getCodiceTessera(), "978-88-04-6"));
         assertNull(harryPotter.primoInCoda());
     }
 
@@ -88,18 +88,18 @@ public class PrenotazioniRiservateTest {
     @DisplayName("Una copia disponibile o in prestito (senza coda) non è riservata")
     void testCopiaDisponibileOInPrestitoNonRiservata() {
         assertTrue(biblioteca.getCopieRiservate(bibliotecario.getCodiceTessera()).isEmpty());
-        biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
+        biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
         assertTrue(biblioteca.getCopieRiservate(bibliotecario.getCodiceTessera()).isEmpty());
     }
 
     @Test
     @DisplayName("Dopo la restituzione di un libro con coda, la copia risulta riservata")
     void testCopiaRiservataDopoRestituzione() {
-        biblioteca.registraPrestito(utente1.getCodiceTessera(), "978-88-04-6");
+        biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-6");
         biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-6");
         // Finché è in prestito, la copia non compare tra quelle da consegnare.
         assertTrue(biblioteca.getCopieRiservate(bibliotecario.getCodiceTessera()).isEmpty());
-        biblioteca.registraRestituzione("978-88-04-6");
+        biblioteca.registraRestituzione(bibliotecario.getCodiceTessera(), "978-88-04-6");
         // Dopo il rientro, il libro compare tra le copie riservate.
         List<Libro> riservate = biblioteca.getCopieRiservate(bibliotecario.getCodiceTessera());
         assertEquals(1, riservate.size());
