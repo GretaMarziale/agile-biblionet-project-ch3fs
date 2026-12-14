@@ -10,8 +10,9 @@ public class SistemaBiblioteca {
 	private Map<String, Persona> persone = new HashMap<>();
 	// Il catalogo dei libri della biblioteca
 	private Catalogo catalogo;
-	// Prestiti in corso: si cerca con l'ISBN del libro prestato
-	private Map<String, Prestito> prestitiAttivi = new HashMap<>();
+	// Tutti i prestiti in corso: si cerca con l'ISBN del libro prestato.
+	// LinkedHashMap ricorda l'ordine in cui i prestiti sono stati fatti (serve all'elenco di UE-09)
+	private Map<String, Prestito> prestitiAttivi = new LinkedHashMap<>();
 	private Politiche politiche = new Politiche();
 
 
@@ -157,15 +158,37 @@ public class SistemaBiblioteca {
 			return libro.posizioneInCoda(persona);
 		}
 
-		// Mostra a schermo la posizione in coda, così l'utente sa quando sarà il suo turno
-		public void mostraPosizioneInCoda(String codiceTessera, String isbn) {
-			int posizione = posizioneInCoda(codiceTessera, isbn);
-			if (posizione == 0) {
-				System.out.println("Non sei in coda per questo libro.");
-			} else if (posizione == 1) {
-				System.out.println("Sei in posizione 1: è il tuo turno!");
-			} else {
-				System.out.println("Sei in posizione " + posizione + " nella coda d'attesa.");
+	// Elenco dei prestiti in corso di una persona, nell'ordine in cui sono stati fatti. Se la tessera non esiste o l'utente non ha prestiti restituisce una lista vuota. Solo gli utenti possono avere prestiti: per bibliotecario e responsabile restituisce null (non autorizzato)
+		public List<Prestito> getPrestiti(String codiceTessera) {
+			List<Prestito> prestitiPersona = new ArrayList<>();
+			Persona persona = trovaPersona(codiceTessera);
+			if (persona == null) return prestitiPersona;
+			if (!persona.isIdoneaAlPrestito()) return null;
+			// Scorriamo i prestiti in corso e teniamo solo quelli della persona
+			for (Prestito prestito : prestitiAttivi.values()) {
+				if (prestito.getPersona().equals(persona)) prestitiPersona.add(prestito);
+			}
+			return prestitiPersona;
+		}
+
+	// Mostra a schermo i prestiti dell'utente con le relative scadenze, così può tenerne traccia. Ogni Prestito dà il libro (getLibro) e la data di scadenza (getDataScadenza).
+		public void mostraPrestiti(String codiceTessera) {
+			if (trovaPersona(codiceTessera) == null) {
+				System.out.println("Tessera non riconosciuta.");
+				return;
+			}
+			List<Prestito> prestitiPersona = getPrestiti(codiceTessera);
+			// null = la persona non è un utente: il sistema rifiuta
+			if (prestitiPersona == null) {
+				System.out.println("Operazione non consentita.");
+				return;
+			}
+			if (prestitiPersona.isEmpty()) {
+				System.out.println("Non hai nessun prestito in corso.");
+				return;
+			}
+			for (Prestito prestito : prestitiPersona) {
+				System.out.println("- " + prestito.getLibro().getTitolo() + ": da restituire entro il " + prestito.getDataScadenza());
 			}
 		}
 
