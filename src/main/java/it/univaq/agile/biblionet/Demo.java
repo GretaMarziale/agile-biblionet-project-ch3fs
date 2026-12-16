@@ -117,7 +117,7 @@ public class Demo {
 		Prestito prestitoSignore = biblioteca.registraPrestito(tessBib, tessUtente, "978-88-04-8");
 		System.out.println("Prestito registrato: " + prestitoSignore.getPersona().getNome() + " ha preso " + prestitoSignore.getLibro().getTitolo());
 	
-	//  UE-17: Coda d'attesa
+	    //  UE-17: Coda d'attesa
 		System.out.println();
 		System.out.println("---- UE-17 Coda d'attesa: Come utente, voglio poter essere inserito nella coda d'attesa di un libro, "
 				+ " così da poter comunque prenotare una copia già occupata e ottenerla non appena torna disponibile. ----");
