@@ -157,6 +157,18 @@ public class SistemaBiblioteca {
 		 if (persona == null || libro == null) return 0;
 		 return libro.posizioneInCoda(persona);
 	 }
+	 
+	// Mostra a schermo la posizione in coda, così l'utente sa quando sarà il suo turno
+	public void mostraPosizioneInCoda(String codiceTessera, String isbn) {
+		 int posizione = posizioneInCoda(codiceTessera, isbn);
+		 if (posizione == 0) {
+			System.out.println("Non sei in coda per questo libro.");
+		 } else if (posizione == 1) {
+			System.out.println("Sei il primo in coda: sarai il prossimo ad avere il libro.");
+		 } else {
+		    System.out.println("Sei in posizione " + posizione + " nella coda d'attesa.");
+		 }
+	}
 
 	 // Elenco dei prestiti in corso di una persona, nell'ordine in cui sono stati fatti. Se la tessera non esiste o l'utente non ha prestiti restituisce una lista vuota. Solo gli utenti possono avere prestiti: per bibliotecario e responsabile restituisce null (non autorizzato)
 	 public List<Prestito> getPrestiti(String codiceTessera) {
