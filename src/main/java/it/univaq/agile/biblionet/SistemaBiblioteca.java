@@ -204,24 +204,37 @@ public class SistemaBiblioteca {
 		 }
 	 }
 		
-	 // Richiesta di rinnovo di un prestito. Restituisce true se il rinnovo è concesso, false se è rifiutato. 
-	 // Il rinnovo è concesso solo se: il prestito esiste ed è della persona che lo chiede, il prestito non è 
-	 // già stato rinnovato (si rinnova una sola volta) e nessuno è in coda per quel libro
-	 public boolean rinnovaPrestito(String codiceTessera, String isbn) {
+	 // Restituisce una frase che spiega il motivo se il rinnovo non è possibile. Se il rinnovo è consentito restituisce null (cioè "nessun motivo di rifiuto"). 
+	 public String motivoRifiutoRinnovo(String codiceTessera, String isbn) {
 		 Persona persona = trovaPersona(codiceTessera);
+		 if (persona == null) return "tessera non riconosciuta.";
+		 if (catalogo.trovaLibro(isbn) == null) return "ISBN inesistente, il libro non è nel catalogo.";
 		 Prestito prestito = prestitiAttivi.get(isbn);
-		 // Senza persona o senza prestito in corso per quel libro non c'è niente da rinnovare
-		 if (persona == null || prestito == null) return false;
+		 // Senza prestito in corso per quel libro non c'è niente da rinnovare
+		 if (prestito == null) return "il libro non è in prestito.";
 		 // Può rinnovare solo chi ha preso il libro
-		 if (!prestito.getPersona().equals(persona)) return false;
+		 if (!prestito.getPersona().equals(persona)) return "non sei il titolare di questo prestito.";
 		 // Un prestito si può rinnovare una sola volta
-		 if (prestito.isRinnovato()) return false;
+		 if (prestito.isRinnovato()) return "il prestito è già stato rinnovato (si può rinnovare una sola volta).";
 		 // Se qualcuno è in coda il libro spetta a lui: il rinnovo viene rifiutato
-		 Libro libro = prestito.getLibro();
-		 if (libro.primoInCoda() != null) return false;
-	 	 // La nuova scadenza si calcola dalla scadenza attuale, con la durata decisa dal responsabile (UE-02A)
-		 prestito.rinnova(politiche.calcolaScadenza(libro, prestito.getDataScadenza()));
-		 return true;
+		 if (prestito.getLibro().primoInCoda() != null) return "ci sono altri utenti in coda per questo libro.";
+		 return null;
 	 }
 
+	 // Richiesta di rinnovo di un prestito. Restituisce true se il rinnovo è concesso, false se è rifiutato 
+	 // (in tal caso il sistema stampa il motivo, preso da motivoRifiutoRinnovo)
+	 public boolean rinnovaPrestito(String codiceTessera, String isbn) {
+		 String motivo = motivoRifiutoRinnovo(codiceTessera, isbn);
+		 if (motivo != null) {
+			 System.out.println("Rinnovo rifiutato: " + motivo);
+			 return false;
+		 }
+		 Prestito prestito = prestitiAttivi.get(isbn);
+		 Libro libro = prestito.getLibro();
+		 // La nuova scadenza si calcola dalla scadenza attuale, con la durata decisa dal responsabile (UE-02A)
+		 prestito.rinnova(politiche.calcolaScadenza(libro, prestito.getDataScadenza()));
+		 System.out.println("Rinnovo effettuato: la nuova scadenza è il " + prestito.getDataScadenza() + ".");
+		 return true;
+	 }
+	
 }

@@ -141,14 +141,18 @@ public class Demo {
 		System.out.println("---- UE-13 Rinnovo del prestito: Come utente, voglio richiedere online il rinnovo di un libro che ho in prestito, "
 				+ "così da prorogare la data di scadenza. ----");
 		System.out.println("Scadenza de I promessi sposi prima del rinnovo: " + prestito.getDataScadenza());
-		System.out.println("Rinnovo riuscito? " + biblioteca.rinnovaPrestito(tessUtente, "978-88-04-7"));
+		biblioteca.rinnovaPrestito(tessUtente, "978-88-04-7");
 		System.out.println("Nuova scadenza (stessa durata impostata in UE-02A): " + prestito.getDataScadenza());
 		System.out.println();
-		System.out.println("Casi in cui il rinnovo viene rifiutato:");
-		System.out.println("- Secondo rinnovo dello stesso prestito: " + biblioteca.rinnovaPrestito(tessUtente, "978-88-04-7"));
-		System.out.println("- Harry Potter, che ha utenti in coda: " + biblioteca.rinnovaPrestito(tessUtente, "978-88-04-6"));
-		System.out.println("- Un utente che non ha preso il libro: " + biblioteca.rinnovaPrestito(tessUtente2, "978-88-04-8"));
-		System.out.println("- Libro non in prestito: " + biblioteca.rinnovaPrestito(tessUtente, "000-00-00-0"));
+		System.out.println("Casi in cui il rinnovo viene rifiutato (il sistema ne spiega il motivo):");
+		System.out.println("- Secondo rinnovo dello stesso prestito:");
+		biblioteca.rinnovaPrestito(tessUtente, "978-88-04-7");
+		System.out.println("- Harry Potter, che ha utenti in coda:");
+		biblioteca.rinnovaPrestito(tessUtente, "978-88-04-6");
+		System.out.println("- Un utente che non ha preso il libro:");
+		biblioteca.rinnovaPrestito(tessUtente2, "978-88-04-8");
+		System.out.println("- Libro inesistente:");
+		biblioteca.rinnovaPrestito(tessUtente, "000-00-00-0");
 	
 		//  UE-09: Visualizzazione dei prestiti
 		System.out.println();

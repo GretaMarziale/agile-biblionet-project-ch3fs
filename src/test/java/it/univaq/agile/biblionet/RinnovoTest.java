@@ -14,7 +14,6 @@ public class RinnovoTest {
 	private Persona bibliotecario;
 	private Persona responsabile;
 
-	
 	@BeforeEach
 	void preparaBiblioteca() {
 		List<String> autoriHarryPotter = new ArrayList<>();
@@ -60,7 +59,7 @@ public class RinnovoTest {
 	}
 
 	@Test
-	@DisplayName("UE-13: ... e il prestito non è già stato rinnovato; altrimenti rifiuta il rinnovo.")
+	@DisplayName("UE-13: ... e il prestito non è già stato rinnovato; altrimenti rifiuta il rinnovo...")
 	void testSecondoRinnovoRifiutato() {
 		Prestito prestito = biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-8");
 		assertTrue(biblioteca.rinnovaPrestito(utente1.getCodiceTessera(), "978-88-04-8"));
@@ -68,6 +67,60 @@ public class RinnovoTest {
 		// Il secondo rinnovo viene rifiutato e la scadenza non cambia
 		assertFalse(biblioteca.rinnovaPrestito(utente1.getCodiceTessera(), "978-88-04-8"));
 		assertEquals(scadenzaDopoIlRinnovo, prestito.getDataScadenza());
+	}
+
+	@Test
+	@DisplayName("UE-13: ... spiegandone il motivo (qualcuno è in coda)")
+	void testMotivoRifiutoSeQualcunoInCoda() {
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-8");
+		biblioteca.prenota(utente2.getCodiceTessera(), "978-88-04-8");
+		assertEquals("ci sono altri utenti in coda per questo libro.",
+				biblioteca.motivoRifiutoRinnovo(utente1.getCodiceTessera(), "978-88-04-8"));
+	}
+
+	@Test
+	@DisplayName("UE-13: ... spiegandone il motivo (il prestito è già stato rinnovato)")
+	void testMotivoRifiutoSeGiaRinnovato() {
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-8");
+		biblioteca.rinnovaPrestito(utente1.getCodiceTessera(), "978-88-04-8");
+		assertEquals("il prestito è già stato rinnovato (si può rinnovare una sola volta).",
+				biblioteca.motivoRifiutoRinnovo(utente1.getCodiceTessera(), "978-88-04-8"));
+	}
+
+	@Test
+	@DisplayName("UE-13: ... spiegandone il motivo (chi chiede non è il titolare del prestito)")
+	void testMotivoRifiutoSeNonTitolare() {
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-8");
+		assertEquals("non sei il titolare di questo prestito.",
+				biblioteca.motivoRifiutoRinnovo(utente2.getCodiceTessera(), "978-88-04-8"));
+	}
+
+	@Test
+	@DisplayName("UE-13: ... spiegandone il motivo (il libro non è in prestito)")
+	void testMotivoRifiutoSeLibroNonInPrestito() {
+		assertEquals("il libro non è in prestito.",
+				biblioteca.motivoRifiutoRinnovo(utente1.getCodiceTessera(), "978-88-04-8"));
+	}
+
+	@Test
+	@DisplayName("UE-13: ... spiegandone il motivo (tessera non riconosciuta)")
+	void testMotivoRifiutoConTesseraInesistente() {
+		assertEquals("tessera non riconosciuta.",
+				biblioteca.motivoRifiutoRinnovo("U9999", "978-88-04-8"));
+	}
+
+	@Test
+	@DisplayName("UE-13: ... spiegandone il motivo (ISBN inesistente)")
+	void testMotivoRifiutoConIsbnInesistente() {
+		assertEquals("ISBN inesistente, il libro non è nel catalogo.",
+				biblioteca.motivoRifiutoRinnovo(utente1.getCodiceTessera(), "000-00-00-0"));
+	}
+
+	@Test
+	@DisplayName("Se il rinnovo è consentito non c'è nessun motivo di rifiuto")
+	void testNessunMotivoSeIlRinnovoEConsentito() {
+		biblioteca.registraPrestito(bibliotecario.getCodiceTessera(), utente1.getCodiceTessera(), "978-88-04-8");
+		assertNull(biblioteca.motivoRifiutoRinnovo(utente1.getCodiceTessera(), "978-88-04-8"));
 	}
 
 	@Test
